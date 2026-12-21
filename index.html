@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>prod.Action — разработка Mini App для продавцов в Telegram</title>
+<style>
+:root{--bg:#000;--line:#2a2a2a;--m:#9a9a9a}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:#fff;font-family:Inter,"Helvetica Neue",Arial,sans-serif;line-height:1.5}
+section{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:90px 7vw;border-bottom:1px solid var(--line);max-width:1300px;margin:0 auto}
+.brand{font-size:clamp(3.5rem,13vw,11rem);font-weight:900;letter-spacing:-.04em;line-height:.95;color:#fff}
+h1{font-size:clamp(1.6rem,3.5vw,3rem);font-weight:600;margin-top:32px;max-width:900px;line-height:1.15}
+h2{font-size:clamp(2rem,5vw,4rem);font-weight:800;letter-spacing:-.03em;line-height:1.05;max-width:900px}
+.lbl{font-size:.8rem;letter-spacing:.2em;text-transform:uppercase;color:var(--m);margin-bottom:24px}
+.sub{color:var(--m);font-size:1.15rem;max-width:620px;margin-top:20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:0;margin-top:56px;border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.cell{padding:32px;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.cell h3{font-size:1.1rem;font-weight:700;margin-bottom:8px}
+.cell p{color:var(--m);font-size:.95rem}
+.num{font-size:clamp(3rem,6vw,5rem);font-weight:900;letter-spacing:-.04em;line-height:1}
+.num small{font-size:.5em}
+.cell .num+h3{margin-top:12px}
+.src{color:#666;font-size:.78rem;margin-top:28px;max-width:700px}
+table{border-collapse:collapse;margin-top:48px;width:100%;font-size:1rem}
+th,td{padding:18px 12px;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--m);font-weight:500;font-size:.85rem;text-transform:uppercase;letter-spacing:.1em}
+.y{font-weight:700}.n{color:#666}
+.steps{margin-top:48px;border-top:1px solid var(--line)}
+.step{display:flex;gap:32px;padding:24px 0;border-bottom:1px solid var(--line);font-size:1.2rem}
+.step b{color:var(--m);min-width:50px;font-weight:500}
+.cta{align-self:flex-start;margin-top:48px;padding:22px 56px;background:#fff;color:#000;font-size:1.2rem;font-weight:700;text-decoration:none;border-radius:0;transition:.2s}
+.cta:hover{background:#000;color:#fff;outline:2px solid #fff}
+.rv{opacity:0;transform:translateY(24px);transition:.8s}.rv.on{opacity:1;transform:none}
+
+.story{height:920vh;position:relative;border-bottom:1px solid var(--line)}
+.stage{position:sticky;top:0;height:100vh;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.ttl{position:absolute;top:3.5vh;left:0;right:0;text-align:center;font-size:clamp(1.5rem,3vw,2.6rem);font-weight:800;letter-spacing:-.03em;z-index:4}
+.cap{position:absolute;left:7vw;top:50%;transform:translateY(-50%);width:min(320px,26vw);z-index:3}
+.cap .item{position:absolute;left:0;top:0;opacity:0;transform:translateY(-40%);transition:opacity .7s ease,transform .7s cubic-bezier(.22,.9,.28,1);pointer-events:none}
+.cap .item.on{opacity:1;transform:translateY(-50%)}
+.cap b{display:block;color:var(--m);font-weight:500;margin-bottom:12px;font-size:.9rem;letter-spacing:.15em}
+.cap h3{font-size:1.9rem;line-height:1.1;font-weight:800;letter-spacing:-.02em;margin-bottom:12px}
+.cap p{color:var(--m);font-size:1rem}
+.prog{position:absolute;left:0;top:0;height:3px;background:#fff;width:0;z-index:5}
+.dev{position:relative;flex:none;transform-origin:center center;will-change:transform;margin-top:3vh}
+.screen{position:relative;overflow:hidden;background:#e7ebf0;font-size:14px;color:#000;font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.phone .dev{width:300px;height:610px;background:#000;border:2px solid #3a3a3a;border-radius:46px;padding:10px}
+.phone .screen{width:100%;height:100%;border-radius:36px}
+.island{position:absolute;top:18px;left:50%;width:84px;height:24px;margin-left:-42px;background:#000;border-radius:20px;z-index:30}
+.mac .island{display:none}
+.mac .dev{width:820px;height:540px}
+.mac .lid{width:820px;height:520px;background:#000;border:2px solid #3a3a3a;border-radius:18px;padding:14px}
+.mac .screen{width:100%;height:100%;border-radius:6px}
+.mac .base{position:absolute;left:-50px;top:520px;width:920px;height:16px;background:#2b2b2b;border-radius:0 0 18px 18px;border-top:1px solid #444}
+.mac .base:after{content:"";position:absolute;left:50%;top:0;width:120px;height:6px;margin-left:-60px;background:#111;border-radius:0 0 8px 8px}
+.phone .lid{display:contents}.phone .base,.phone .macbar{display:none}
+.sb{display:none;position:absolute;top:14px;left:24px;right:24px;justify-content:space-between;font-size:.85em;font-weight:700;z-index:25}
+.phone .sb{display:flex}
+.sb span:last-child{display:flex;gap:6px;align-items:center}
+.bat{width:22px;height:10px;border:1.5px solid #3390ec;border-radius:3px;position:relative}
+.bat:after{content:"";position:absolute;left:1.5px;top:1.5px;bottom:1.5px;width:13px;background:#3390ec;border-radius:1px}
+.macbar{height:26px;background:#ececee;display:flex;align-items:center;gap:6px;padding:0 10px;flex:none}
+.macbar i{width:10px;height:10px;border-radius:50%;background:#555;display:block}
+.macwrap{display:flex;flex-direction:column;height:100%}
+.tgwrap{display:flex;flex:1;min-height:0}
+.side{width:15.5em;background:#ffffff;border-right:1px solid #ececee;display:none;flex:none;padding:.6em 0}
+.mac .side{display:block}
+.srch{margin:.2em .8em .7em;background:#f0f2f5;border-radius:2em;padding:.5em .9em;font-size:.82em;color:#707579}
+.chat{display:flex;gap:.6em;padding:.6em .8em;align-items:center;position:relative}
+.chat.act{background:#3390ec}
+.av{width:2.8em;height:2.8em;border-radius:50%;background:#3e6a94;flex:none;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.8em}
+.av.g{background:#5b7b52}.av.o{background:#a8734a}
+.chat div.t{min-width:0;flex:1}.chat b{font-size:.88em;font-weight:600;display:block;white-space:nowrap}
+.chat span{display:block;font-size:.78em;color:#707579;white-space:nowrap;overflow:hidden}
+.chat.act span{color:#e8f3fd}
+.chat em{position:absolute;right:.8em;top:.7em;font-style:normal;font-size:.7em;color:#707579}
+.bdg{position:absolute;right:.8em;bottom:.8em;background:#3390ec;border-radius:2em;min-width:1.6em;height:1.6em;font-size:.7em;font-weight:700;display:none;align-items:center;justify-content:center}
+.bdg.on{display:flex}
+.main{flex:1;position:relative;min-width:0;background:#e7ebf0}
+.pane{position:absolute;inset:0;display:flex;flex-direction:column;transition:opacity .7s ease}
+.pdm{opacity:0;pointer-events:none}.pdm.show{opacity:1}
+.hd{display:flex;gap:.7em;align-items:center;padding:.7em .9em;background:#ffffff;flex:none}
+.phone .hd{padding-top:3.4em}
+.hd .bk{color:#3390ec;font-size:1.8em;line-height:1;margin-right:-.1em}
+.hd b{font-size:1em;display:block;line-height:1.15}.hd span.s{display:block;font-size:.76em;color:#707579}
+.hd .ic{margin-left:auto;width:1.1em;height:1.1em;border:2px solid #707579;border-radius:50%;flex:none}
+.posts{flex:1;padding:.7em .7em 0;overflow:hidden;background:#e7ebf0}
+.bub{background:#ffffff;border-radius:.9em .9em .9em .3em;overflow:hidden;max-width:20em;position:relative}
+.img{height:9.5em;background:#d5dbe2;display:flex;align-items:flex-end;padding:.6em;font-size:.78em;color:#55626e}
+.bub p{padding:.5em .8em 1.6em;font-size:.9em;line-height:1.35}
+.meta{position:absolute;right:.7em;bottom:.35em;font-size:.68em;color:#8a9199}
+.rx{display:flex;gap:.4em;padding:0 .8em .5em;margin-top:-1.2em;position:relative;font-size:.75em}
+.rx i{font-style:normal;background:#e3f0fc;border-radius:2em;padding:.2em .7em;color:#3390ec}
+.rx.pad2{margin-top:0;padding-bottom:1.4em}
+.ibtn{margin-top:.25em;background:rgba(24,37,51,.9);border-radius:.4em .4em .9em .9em;padding:.65em;text-align:center;font-weight:600;font-size:.88em;max-width:22.727em;transition:transform .35s ease,background .35s ease,color .35s ease;position:relative;color:#3390ec}
+.ibtn.press{transform:scale(.96);background:#3390ec;color:#000}
+.ibtn.press:after{content:"";position:absolute;right:22%;top:50%;width:1.6em;height:1.6em;margin-top:-.8em;border-radius:50%;background:rgba(255,255,255,.3)}
+.mute{flex:none;background:#ffffff;text-align:center;color:#3390ec;font-weight:600;padding:.85em;font-size:.88em}
+.phone .mute{padding-bottom:1.6em}
+.inp{flex:none;background:#ffffff;display:flex;gap:.7em;align-items:center;padding:.6em .8em;font-size:.88em;color:#707579}
+.phone .inp{padding-bottom:1.4em}
+.inp .mb{background:#3390ec;color:#000;border-radius:2em;padding:.35em .8em;font-weight:600;font-size:.88em}
+.inp .f{flex:1;background:#e7ebf0;border-radius:2em;padding:.45em .8em}
+.msgs{flex:1;padding:.7em;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end}
+.day{align-self:center;background:#ffffff;border-radius:2em;font-size:.72em;padding:.2em .8em;color:#707579;margin-bottom:.6em}
+.order{max-width:20em;opacity:0;transform:translateY(20px);transition:opacity .8s ease,transform .8s cubic-bezier(.22,.9,.28,1)}
+.order.on{opacity:1;transform:none}
+.ob{background:#ffffff;border-radius:.9em .9em .9em .3em;padding:.7em .85em 1.5em;position:relative;font-size:.86em;line-height:1.5}
+.ob h5{font-size:1.05em;margin-bottom:.3em}
+.ob div{display:flex;justify-content:space-between;gap:1em;color:#707579}
+.ob div b{color:#000;font-weight:500;text-align:right}
+.ob .tot{border-top:1px solid #e4e7eb;margin-top:.4em;padding-top:.4em}
+.ob .tot span,.ob .tot b{color:#000;font-weight:700}
+.dim{position:absolute;inset:0;background:rgba(0,0,0,0);pointer-events:none;transition:background .7s ease;z-index:5}
+.dim.on{background:rgba(0,0,0,.55)}
+.app{position:absolute;z-index:10;background:#f4f4f5;overflow:hidden;transition:transform .8s cubic-bezier(.22,.9,.28,1),opacity .6s ease;display:flex;flex-direction:column;will-change:transform}
+.phone .app{inset:0;transform:translateY(102%)}
+.phone .app.open{transform:none}
+.mac .app{font-size:13px;left:50%;top:50%;width:22em;height:32em;border-radius:1em;transform:translate(-50%,-45%) scale(.95);opacity:0;border:1px solid #e2e5e9}
+.mac .app.open{transform:translate(-50%,-50%);opacity:1}
+.ah{display:flex;justify-content:space-between;align-items:center;padding:.9em 1em;background:#ffffff;font-weight:700;flex:none}
+.phone .ah{padding-top:3.4em}
+.ah small{font-weight:400;color:#707579}
+.cartic{position:relative;border:1px solid #d5dbe2;border-radius:.5em;padding:.2em .6em;font-size:.85em;font-weight:600}
+.cartic.has:after{content:"1";position:absolute;right:-.5em;top:-.6em;background:#3390ec;color:#fff;border-radius:50%;width:1.4em;height:1.4em;font-size:.8em;display:flex;align-items:center;justify-content:center;font-weight:700}
+.chips{display:flex;gap:.5em;padding:.7em 1em;flex:none}
+.chips i{font-style:normal;border:1px solid #d7dbe0;border-radius:2em;padding:.3em .8em;font-size:.8em;color:#707579}
+.chips i.on{background:#3390ec;color:#fff;border-color:#3390ec}
+.body{flex:1;position:relative;overflow:hidden}
+.cat{padding:0 1em 1em;display:grid;grid-template-columns:1fr 1fr;gap:.8em;will-change:transform;backface-visibility:hidden}
+.pc{background:#ffffff;border-radius:.8em;overflow:hidden}
+.pc .im{height:8.5em}
+.pc div:last-child{padding:.5em .7em}
+.pc b{font-size:.85em;display:block;font-weight:600}.pc span{font-size:.8em;color:#707579}
+.ov{position:absolute;inset:0;background:#f4f4f5;transform:translateY(103%);transition:transform .8s cubic-bezier(.22,.9,.28,1);display:flex;flex-direction:column;z-index:3;will-change:transform}
+.ov.open{transform:none}
+.ovh{flex:none;background:#ffffff;padding:.9em 1em;font-weight:700;display:flex;gap:.6em;align-items:center}
+.phone .ovh{padding-top:3.4em}
+.ovh i{font-style:normal;color:#3390ec;font-size:1.3em;line-height:1}
+.big{height:14em;margin:1em;border-radius:.8em;background:#d5dbe2;flex:none}
+.mac .big{height:10em}
+.pad{padding:0 1em}
+.pad h4{font-size:1.2em}.pad .pr{font-size:1.1em;margin:.2em 0 .8em;color:#e8f3fd}
+.sz{display:flex;gap:.5em;margin-bottom:1em}
+.sz i{font-style:normal;flex:1;text-align:center;padding:.6em 0;border:1px solid #d7dbe0;border-radius:.6em;font-size:.9em;transition:all .45s ease}
+.sz i.on{background:#3390ec;color:#fff;border-color:#3390ec;font-weight:700}
+.btn{margin:auto 1em 1em;background:#3390ec;color:#fff;text-align:center;font-weight:700;padding:.85em;border-radius:.7em;transition:transform .35s ease,background .35s ease;flex:none}
+.btn.press{transform:scale(.95)}
+.line{display:flex;gap:.8em;align-items:center;background:#ffffff;border-radius:.8em;padding:.6em;margin:.8em 1em .4em}
+.line .im{width:3.4em;height:3.4em;border-radius:.6em;background:#d5dbe2;flex:none}
+.line b{display:block;font-size:.9em}.line span{font-size:.78em;color:#707579}
+.sec{margin:.5em 1em 0;font-size:.72em;letter-spacing:.12em;text-transform:uppercase;color:#707579}
+.opt{display:flex;align-items:center;gap:.7em;margin:.35em 1em 0;border:1px solid #d7dbe0;border-radius:.7em;padding:.55em .7em;font-size:.86em;transition:all .45s ease}
+.opt:before{content:"";width:1em;height:1em;border:2px solid #b9c0c8;border-radius:50%;flex:none;transition:all .45s ease}
+.opt span{margin-left:auto;color:#707579}
+.opt.on{border-color:#3390ec;background:#ffffff}
+.opt.on:before{border-color:#3390ec;background:#3390ec;box-shadow:inset 0 0 0 2px #ffffff}
+.pays{display:flex;gap:.4em;margin:.35em 1em 0}
+.pays i{font-style:normal;flex:1;text-align:center;border:1px solid #d7dbe0;border-radius:.7em;padding:.6em .2em;font-size:.8em;transition:all .45s ease}
+.pays i.on{background:#3390ec;color:#fff;border-color:#3390ec;font-weight:700}
+.sum{margin:.7em 1em 0;border-top:1px solid #e2e5e9;padding-top:.6em;font-size:.86em}
+.sum div{display:flex;justify-content:space-between;margin-bottom:.3em;color:#707579}
+.sum div:last-child{color:#000;font-weight:700;font-size:1.08em}
+@media(max-width:820px){.cap{left:6vw;right:6vw;top:11vh;width:auto;transform:none}.cap .item{transform:translateY(-20px)}.cap .item.on{transform:none}.cap h3{font-size:1.25rem;margin-bottom:4px}.cap p{font-size:.85rem}.cap b{margin-bottom:4px}.dev{margin-top:12vh}}
+
+.dev{margin-top:0!important}
+.cap{z-index:6}
+.phone .dev{width:304px;height:640px;background:#000;border:3px solid #55565a;border-radius:54px;padding:8px;box-shadow:0 0 0 2px #1c1c1e,0 30px 80px rgba(0,0,0,.8)}
+.phone .screen{border-radius:45px}
+.phone .island{top:20px;width:92px;height:27px;margin-left:-46px;border-radius:20px}
+.phone .island:after{content:"";position:absolute;right:10px;top:8px;width:11px;height:11px;border-radius:50%;background:#101820;box-shadow:inset 0 0 0 2px #1a2733}
+.sbtn{display:none;position:absolute;background:#55565a;width:4px;border-radius:2px}
+.phone .sbtn{display:block}
+.sb1{left:-7px;top:96px;height:26px}.sb2{left:-7px;top:150px;height:52px}.sb3{left:-7px;top:214px;height:52px}.sb4{right:-7px;top:176px;height:84px}
+.home{display:none;position:absolute;bottom:7px;left:50%;width:110px;height:4px;margin-left:-55px;background:#3390ec;border-radius:3px;z-index:26;opacity:.9}
+.phone .home{display:block}
+.mac .dev{width:820px;height:560px}
+.mac .lid{position:relative;width:820px;height:520px;background:#000;border:2px solid #4a4a4d;border-radius:20px 20px 4px 4px;padding:14px 14px 16px;box-shadow:0 0 0 1px #1c1c1e}
+.mac .screen{border-radius:4px}
+.mac .island{display:block;top:16px;width:104px;height:20px;margin-left:-52px;border-radius:0 0 12px 12px}
+.mac .base{left:-60px;top:520px;width:940px;height:20px;background:#b8babd;border-radius:0 0 22px 22px;border-top:2px solid #8c8e91;box-shadow:0 24px 50px rgba(0,0,0,.7)}
+.mac .base:after{content:"";position:absolute;left:50%;top:0;width:150px;height:7px;margin-left:-75px;background:#8f9195;border-radius:0 0 10px 10px}
+.mac .base:before{content:"";position:absolute;left:0;right:0;top:-4px;height:2px;background:#222}
+.menubar{display:none;height:22px;background:#ececee;color:#222222;font-size:.78em;align-items:center;gap:1.1em;padding:0 .9em;flex:none}
+.mac .menubar{display:flex}
+.menubar b{font-weight:700}.menubar span:last-child{margin-left:auto}
+.macbar{background:#ffffff;border-bottom:1px solid #ececee}
+.macbar i:nth-child(1){background:#ff5f57}.macbar i:nth-child(2){background:#febc2e}.macbar i:nth-child(3){background:#28c840}
+@media(max-width:820px){.cap{height:110px}}
+
+.pw{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:1em}
+.amt{font-size:2.2em;font-weight:800;letter-spacing:-.02em}
+.mer{color:#707579;font-size:.85em;margin:.3em 0 1.6em}
+.sp{position:relative;width:5.5em;height:5.5em;margin-bottom:1.2em}
+.spin{position:absolute;inset:0;border:3px solid #d7dbe0;border-top-color:#3390ec;border-radius:50%;animation:rot .9s linear infinite;transition:opacity .4s}
+.ck{position:absolute;inset:0;border:3px solid #3390ec;border-radius:50%;opacity:0;transform:scale(.6);transition:opacity .4s,transform .6s cubic-bezier(.22,.9,.28,1)}
+.ck:after{content:"";position:absolute;left:1.75em;top:.9em;width:1.1em;height:2.3em;border:solid #3390ec;border-width:0 3px 3px 0;transform:rotate(45deg)}
+.okk .spin{opacity:0}.okk .ck{opacity:1;transform:none}
+@keyframes rot{to{transform:rotate(360deg)}}
+.pst{font-weight:600;margin-bottom:1em}
+.pb{width:70%;height:3px;background:#e2e5e9;border-radius:2px;overflow:hidden}
+.pb i{display:block;height:100%;width:0;background:#3390ec}
+.bank{color:#707579;font-size:.75em;margin-top:1.4em}
+.pdm{background:#e7ebf0}.pch.hide{opacity:0}
+.stat{margin-top:.25em;background:rgba(24,37,51,.9);border-radius:.4em .4em .9em .9em;padding:.7em .85em;font-size:.86em}
+.stl{display:flex;justify-content:space-between;margin-bottom:.6em;color:#707579}.stl b{color:#000;font-weight:600}
+.seg{display:flex;gap:.3em}.seg i{flex:1;height:.3em;border-radius:2px;background:#e4e7eb;transition:background .6s ease}.seg i.on{background:#3390ec}
+.sgl{display:flex;justify-content:space-between;margin-top:.5em;font-size:.72em;color:#8a9199}
+
+.story2{height:1000vh;position:relative;border-bottom:1px solid var(--line)}
+.view{flex:1;position:relative;min-height:0}
+.lay{position:absolute;inset:0;display:flex;flex-direction:column;transition:opacity .8s ease}
+.adm{background:#f4f4f5}
+.cl{background:#e7ebf0;opacity:0;pointer-events:none}.cl.on{opacity:1}
+.url{margin:0 auto;background:#ececee;border-radius:.5em;padding:.15em 2.5em;font-size:.75em;color:#707579}
+.ad{flex:1;display:flex;min-height:0;position:relative}
+.adside{width:11em;background:#ececee;padding:.9em .6em;flex:none}
+.logo{font-weight:800;margin:.2em .5em 1em}
+.nv{padding:.6em .8em;border-radius:.6em;color:#707579;font-size:.9em;margin-bottom:.2em;transition:all .45s ease}
+.nv.on{background:#3390ec;color:#fff;font-weight:700}
+.phone .ad{flex-direction:column}
+.phone .adside{width:auto;display:flex;gap:.1em;padding:3.4em .5em .4em;overflow:hidden}
+.phone .logo{display:none}
+.phone .nv{font-size:.7em;padding:.55em .6em;margin:0;white-space:nowrap}
+.admain{flex:1;position:relative;min-width:0}
+.pg{position:absolute;inset:0;padding:1em;opacity:0;transform:translateY(14px);transition:opacity .6s ease,transform .7s cubic-bezier(.22,.9,.28,1);pointer-events:none;overflow:hidden}
+.pg.on{opacity:1;transform:none}
+.pgh{display:flex;justify-content:space-between;align-items:center;margin-bottom:.8em}
+.pgh h4{font-size:1.15em}
+.abtn{background:#3390ec;color:#fff;border-radius:.6em;padding:.45em .9em;font-weight:700;font-size:.85em;transition:all .3s}
+.abtn.press{transform:scale(.93);background:#707579}
+.or{display:flex;align-items:center;gap:.7em;background:#ffffff;border-radius:.7em;padding:.7em .8em;margin-bottom:.5em;font-size:.88em;max-height:5em;overflow:hidden;transition:max-height .7s ease,opacity .6s,padding .6s,margin .6s,box-shadow .5s}
+.or.gone,.sr.gone{max-height:0;opacity:0;padding-top:0;padding-bottom:0;margin-bottom:0}
+.or.new{box-shadow:inset 0 0 0 1px #3390ec}
+.or .sm{flex:1;min-width:0;color:#707579;font-size:.9em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ch{border-radius:2em;padding:.2em .7em;font-size:.78em;font-weight:700;white-space:nowrap;background:#3390ec;color:#fff;transition:all .4s}
+.ch.s2{background:transparent;color:#000;box-shadow:inset 0 0 0 1px #3390ec}.ch.s3{background:#3390ec;color:#000}.ch.s4{background:#4caf7a;color:#fff}
+.oc{background:#ffffff;border-radius:.8em;padding:0 .8em;margin-top:.3em;max-height:0;opacity:0;overflow:hidden;transition:max-height .8s ease,opacity .6s,padding .6s;font-size:.88em}
+.oc.on{max-height:16em;opacity:1;padding:.8em}
+.oc h5{font-size:1.05em;margin-bottom:.4em}
+.oc div.l{display:flex;justify-content:space-between;color:#707579;margin-bottom:.2em}.oc div.l b{color:#000;font-weight:500}
+.stb{display:flex;gap:.35em;margin-top:.7em}
+.stb i{flex:1;text-align:center;font-style:normal;font-size:.8em;padding:.6em .1em;border:1px solid #d7dbe0;border-radius:.6em;transition:all .45s ease}
+.stb i.on{background:#3390ec;color:#fff;border-color:#3390ec;font-weight:700}
+.sr{display:flex;flex-wrap:wrap;align-items:center;gap:.35em .8em;background:#ffffff;border-radius:.7em;padding:.6em .8em;margin-bottom:.45em;max-height:8em;overflow:hidden;transition:max-height .7s ease,opacity .6s,padding .6s,margin .6s,box-shadow .5s}
+.sr.new{box-shadow:inset 0 0 0 1px #3390ec}
+.nm{flex:1 1 8em;font-size:.9em;font-weight:600}
+.nm em{font-style:normal;font-size:.7em;background:#3390ec;color:#fff;border-radius:1em;padding:.15em .6em;margin-left:.5em;font-weight:700}
+.qt{display:flex;align-items:center;gap:.5em;font-size:.9em}
+.qt i{font-style:normal;width:1.7em;height:1.7em;border-radius:.5em;border:1px solid #d7dbe0;text-align:center;line-height:1.55em;transition:all .3s}
+.qt i.press{background:#3390ec;color:#fff}.qt b{min-width:1.6em;text-align:center}
+.szs{display:flex;gap:.25em}
+.szs i{font-style:normal;font-size:.72em;padding:.3em .55em;border-radius:.4em;border:1px solid #d7dbe0;color:#707579;transition:all .45s}
+.szs i.on{background:#3390ec;color:#fff;border-color:#3390ec;font-weight:700}
+.del{font-style:normal;color:#ff6b6b;font-size:.75em;border:1px solid #5a2f2f;border-radius:.4em;padding:.3em .6em;transition:all .3s}
+.del.press{background:#ff6b6b;color:#fff}
+.kp{display:grid;grid-template-columns:repeat(3,1fr);gap:.5em}
+.kc{background:#ffffff;border-radius:.7em;padding:.6em}
+.kc small{color:#707579;font-size:.7em;display:block}.kc b{font-size:1.05em}
+.chart{background:#ffffff;border-radius:.8em;padding:.8em .8em 1.8em;height:9.5em;margin-top:.7em}
+.bars{display:flex;align-items:flex-end;gap:.5em;height:100%}
+.bar{flex:1;background:#b9c0c8;border-radius:.2em .2em 0 0;height:0;position:relative}
+.bar.l{background:#3390ec}
+.bar span{position:absolute;bottom:-1.5em;left:0;right:0;text-align:center;font-size:.68em;color:#707579}
+.sbr{display:flex;align-items:center;gap:.6em;margin-bottom:.6em;font-size:.86em}
+.sbr span{width:6.5em;color:#707579}.sbr b{width:1.4em;text-align:right}
+.tr{flex:1;height:.7em;background:#ffffff;border-radius:.4em;overflow:hidden}
+.tr i{display:block;height:100%;background:#3390ec;width:0}
+.tp{margin-top:.8em;font-size:.84em;color:#707579}
+.tp div{display:flex;justify-content:space-between;padding:.45em 0;border-bottom:1px solid #e2e5e9}.tp b{color:#000;font-weight:500}
+.exc{background:#ffffff;border-radius:.8em;padding:1em;font-size:.9em}
+.exc .fm{display:flex;gap:.4em;margin:.5em 0 .9em}
+.exc .fm i{font-style:normal;flex:1;text-align:center;border:1px solid #d7dbe0;border-radius:.7em;padding:.6em;font-size:.9em;transition:all .45s}
+.exc .fm i.on{background:#3390ec;color:#fff;border-color:#3390ec;font-weight:700}
+.exc .pb{width:100%;margin-top:.9em}
+.fl{display:flex;align-items:center;gap:.7em;margin-top:.9em;background:#f4f4f5;border:1px solid #d7dbe0;border-radius:.7em;padding:.6em .8em;opacity:0;transform:translateY(10px);transition:all .6s}
+.fl.on{opacity:1;transform:none}
+.fl .ic2{width:1.8em;height:2.2em;border:2px solid #3390ec;border-radius:.3em;flex:none}
+.fl small{display:block;color:#707579}
+.toast{position:absolute;left:50%;bottom:1.2em;transform:translate(-50%,20px);background:#3390ec;color:#fff;padding:.7em 1em;border-radius:.8em;font-size:.82em;font-weight:600;opacity:0;transition:all .5s;white-space:nowrap;z-index:6}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.phone .toast{bottom:2.4em}
+.cltag{align-self:center;margin:.4em 0;background:#3390ec;color:#fff;font-size:.7em;font-weight:700;border-radius:2em;padding:.25em .9em;letter-spacing:.08em;text-transform:uppercase}
+.order.later{margin-top:.5em}
+.phone .adm{transform:translateY(102%);transition:transform .8s cubic-bezier(.22,.9,.28,1)}
+.phone .adm.open{transform:none}
+.mac .adm{opacity:0;transform:scale(.97);pointer-events:none;transition:opacity .7s ease,transform .8s cubic-bezier(.22,.9,.28,1)}
+.mac .adm.open{opacity:1;transform:none;pointer-events:auto}
+.tg0{background:#e7ebf0}
+.idl{position:absolute;left:.9em;bottom:.9em;font-size:.72em;color:#707579;border-top:1px solid #e2e5e9;padding-top:.6em;line-height:1.4}
+.phone .idl{display:none}
+.adside{position:relative}
+@media(min-width:821px){#cap2{left:auto;right:7vw}}
+
+.acc{height:820vh;position:relative;border-bottom:1px solid var(--line)}
+.accs{position:sticky;top:0;height:100vh;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.accl{width:min(900px,92vw);transform-origin:center center;transition:transform .7s cubic-bezier(.22,.9,.28,1)}
+.it{border:1px solid var(--line);margin-bottom:8px;transition:border-color .6s ease;background:#000}
+.it.open{border-color:#fff}
+.hd2{display:flex;align-items:center;gap:20px;padding:18px 22px;font-size:1.25rem;font-weight:800;letter-spacing:-.01em}
+.hd2 b{color:var(--m);font-weight:500;font-size:.9rem;min-width:1.8em}
+.hd2:after{content:"+";margin-left:auto;font-weight:400;font-size:1.5rem;color:var(--m)}
+.it.open .hd2:after{content:"−";color:#fff}
+.bd{max-height:0;overflow:hidden;transition:max-height .8s cubic-bezier(.22,.9,.28,1)}
+.bi{padding:0 22px 20px}
+.acc .grid{margin-top:0;grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+.acc .cell{padding:16px;opacity:0;transform:translateY(14px);transition:opacity .6s ease,transform .6s ease}
+.acc .cell h3{font-size:1rem;margin-bottom:4px}.acc .cell p{font-size:.85rem}
+.acc .num{font-size:2.3rem}
+.acc .cell .num+h3{margin-top:6px}
+.acc .src{margin-top:12px}
+.acc table{margin-top:0;font-size:.92rem}
+.acc th,.acc td{padding:12px 10px}
+.acc tr{opacity:0;transition:opacity .6s ease}
+.acc .steps{margin-top:0}
+.acc .step{padding:12px 0;font-size:1.02rem;opacity:0;transform:translateY(14px);transition:opacity .6s ease,transform .6s ease}
+.it.open .cell,.it.open .step{opacity:1;transform:none}
+.it.open tr{opacity:1}
+.it.open .cell:nth-child(1),.it.open tr:nth-child(1),.it.open .step:nth-child(1){transition-delay:.25s}
+.it.open .cell:nth-child(2),.it.open tr:nth-child(2),.it.open .step:nth-child(2){transition-delay:.4s}
+.it.open .cell:nth-child(3),.it.open tr:nth-child(3),.it.open .step:nth-child(3){transition-delay:.55s}
+.it.open .cell:nth-child(4),.it.open tr:nth-child(4),.it.open .step:nth-child(4){transition-delay:.7s}
+.it.open .cell:nth-child(5),.it.open tr:nth-child(5),.it.open .step:nth-child(5){transition-delay:.85s}
+.it.open .cell:nth-child(6){transition-delay:1s}
+@media(max-width:820px){.hd2{padding:14px 16px;font-size:1.05rem}.bi{padding:0 14px 14px}.acc .grid{grid-template-columns:1fr 1fr}.acc .cell{padding:12px}.acc .cell p{font-size:.78rem}.acc .num{font-size:1.8rem}.acc table{font-size:.78rem}.acc th,.acc td{padding:8px 5px}.acc .step{font-size:.9rem;padding:8px 0}}
+section,.story,.story2,.acc{border-bottom:0!important}body,.stage,.accs{background:#000}
+.acc table{table-layout:fixed;width:100%;border-collapse:separate;border-spacing:0}
+.acc th,.acc td{text-align:center;vertical-align:middle;padding:14px 10px;border-bottom:1px solid #1d1d1d}
+.acc th:first-child,.acc td:first-child{width:34%;text-align:left;padding-left:16px;color:#fff}
+.acc th{font-size:.78rem;height:3.2em}
+.acc td.n{color:#777}
+.acc td.y{color:#fff;font-weight:700}
+.acc th:last-child,.acc td:last-child{background:#111;border-left:1px solid #fff;border-right:1px solid #fff}
+.acc th:last-child{border-top:1px solid #fff;color:#fff}
+.acc tr:last-child td{border-bottom:0}
+.acc tr:last-child td:last-child{border-bottom:1px solid #fff}
+@media(max-width:820px){.acc th:first-child,.acc td:first-child{width:32%;padding-left:8px}.acc th,.acc td{padding:10px 3px}}
+section{align-items:center;text-align:center}
+section .brand{text-align:center}
+section h1{margin-left:auto;margin-right:auto;text-align:center}
+section .sub{margin-left:auto;margin-right:auto;text-align:center}
+.cta{align-self:center;border-radius:999px;text-align:center;display:inline-flex;justify-content:center;align-items:center}
+.cta:hover{outline-offset:0}
+.story,.story2{background:#fff}
+.stage{background:#fff}
+.stage .ttl{color:#000}
+.stage .cap h3{color:#000}
+.stage .cap p{color:#555}
+.stage .cap b{color:#888}
+.stage .prog{background:#000}
+.phone .dev{box-shadow:0 0 0 2px #d8d8dc,0 30px 60px rgba(0,0,0,.28)}
+.mac .lid{box-shadow:0 0 0 1px #d0d0d4}
+.mac .base{box-shadow:0 22px 40px rgba(0,0,0,.28)}
+:root{--bg:#fff;--line:#e2e2e2;--m:#666}
+html,body,.stage,.accs,.story,.story2,.acc,section{background:#fff}
+body{color:#000}
+.brand,h1,h2{color:#000}
+.src{color:#888}
+.it{background:#fff}
+.it.open{border-color:#000}
+.it.open .hd2:after{color:#000}
+.acc th:first-child,.acc td:first-child{color:#000}
+.acc th,.acc td{border-bottom:1px solid #e8e8e8}
+.acc td.n{color:#999}
+.acc td.y{color:#000}
+.acc th:last-child,.acc td:last-child{background:#f4f4f4;border-left:1px solid #000;border-right:1px solid #000}
+.acc th:last-child{border-top:1px solid #000;color:#000}
+.acc tr:last-child td:last-child{border-bottom:1px solid #000}
+.cta{background:#000;color:#fff}
+.cta:hover{background:#fff;color:#000;outline:2px solid #000}
+.y{color:#000}.n{color:#999}
+.chat.act b{color:#fff}.chat.act span,.chat.act em{color:#e8f3fd}
+.av{color:#fff}.bdg,.inp .mb,.ch.s3,.ibtn.press{color:#fff}
+.ibtn,.stat{background:rgba(255,255,255,.92)}.ibtn.press{background:#3390ec}
+.bat{border-color:#000}.bat:after{background:#000}.home{background:#000}
+.ch.s2{color:#3390ec}
+.dim.on{background:rgba(0,0,0,.35)}
+.img{color:#55626e}
+.mac .island{top:16px;width:116px;height:22px;margin-left:-58px;border-radius:0 0 11px 11px;background:#000}
+.mac .island:before,.mac .island:after{content:"";position:absolute;top:0;width:10px;height:10px;background:transparent}
+.mac .island:before{left:-10px;border-top-right-radius:10px;box-shadow:5px -5px 0 5px #000}
+.mac .island:after{left:auto;right:-10px;border-top-left-radius:10px;box-shadow:-5px -5px 0 5px #000}
+.mac .island i{display:block}
+.mac .cam{position:absolute;left:50%;top:7px;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:#10141c;box-shadow:0 0 0 1.5px #1a1d24,inset 0 0 0 2px #1b2a3d}
+.phone .cam{display:none}
+.mac .island,.mac .island:before,.mac .island:after{display:none!important}
+#gp{position:fixed;top:0;left:0;height:3px;background:#000;width:0;z-index:100}
+.stage .prog{display:none}
+.ttl,.cap{opacity:var(--o,1)}
+@keyframes up{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:none}}
+#hero .brand,#hero h1,#foot .brand,#foot .cta{will-change:transform,opacity}
+html,body{background:#fff;overflow-x:hidden}
+#spacer{height:3700vh}
+.story,.story2,.acc{position:fixed!important;inset:0;height:100vh!important;border:0!important;pointer-events:none}
+.story{z-index:10}.story2{z-index:11}.acc{z-index:12}
+.story2,.acc{opacity:0;visibility:hidden}
+.story .stage,.story2 .stage,.acc .accs{pointer-events:none}
+#hero{position:fixed;inset:0;z-index:50;pointer-events:none}
+#hsv{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#hh{position:absolute;left:0;right:0;margin:0 auto!important;transform:none;width:min(900px,88vw);text-align:center;font-size:clamp(1.2rem,2.6vw,2.2rem);font-weight:600;line-height:1.2;margin:0;color:#000}
+#foot{position:fixed;inset:0;z-index:13;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:48px;opacity:0;visibility:hidden}
+#foot .cta{margin:0;align-self:center}
+#story .stage{opacity:var(--z,1)}
+</style></head><body><div id="gp"></div>
+
+<div class="story" id="story"><div class="stage" id="stage"><div class="prog" id="prog"></div>
+<div class="ttl">Путь клиента</div>
+<div class="cap" id="cap">
+<div class="item on"><b>01</b><h3>Клиент видит пост в канале</h3><p>Под постом кнопка «Открыть магазин».</p></div>
+<div class="item"><b>02</b><h3>Mini App открывается внутри Telegram</h3><p>Без скачивания и регистрации.</p></div>
+<div class="item"><b>03</b><h3>Каталог с фильтрами</h3><p>Клиент листает товары как в приложении.</p></div>
+<div class="item"><b>04</b><h3>Карточка товара</h3><p>Выбор размера и добавление в корзину.</p></div>
+<div class="item"><b>05</b><h3>Корзина: доставка и оплата</h3><p>Клиент сам выбирает способ доставки и оплаты.</p></div>
+<div class="item"><b>06</b><h3>Оплата</h3><p>Платёж проходит внутри Telegram, клиент видит статус в реальном времени.</p></div>
+<div class="item"><b>07</b><h3>Форма заказа приходит в личные сообщения</h3><p>Клиент получает подтверждение в чате с магазином, а вы получаете заказ.</p></div>
+</div>
+<div class="dev" id="dev"><i class="sbtn sb1"></i><i class="sbtn sb2"></i><i class="sbtn sb3"></i><i class="sbtn sb4"></i><div class="lid"><div class="island"><span class="cam"></span></div>
+<div class="screen" id="screen"><div class="sb"><span>9:41</span><span>5G<i class="bat"></i></span></div>
+<div class="macwrap"><div class="menubar"><span><b>Telegram</b></span><span>Файл</span><span>Правка</span><span>Вид</span><span>Окно</span><span>Пн 21 дек  13:05</span></div><div class="macbar"><i></i><i></i><i></i></div>
+<div class="tgwrap"><div class="side"><div class="srch">Поиск</div>
+<div class="chat act" id="rCh"><div class="av">ВМ</div><div class="t"><b>Ваш магазин</b><span>Новая коллекция осень–зима</span></div><em>12:40</em></div>
+<div class="chat" id="rDm"><div class="av o">ВМ</div><div class="t"><b>Ваш магазин · заказы</b><span>Заказ № 1042 принят</span></div><em>13:05</em><div class="bdg" id="bdg">1</div></div>
+<div class="chat"><div class="av g">М</div><div class="t"><b>Мария</b><span>Спасибо!</span></div><em>11:02</em></div>
+<div class="chat"><div class="av">Д</div><div class="t"><b>Доставка</b><span>Заказ в пути</span></div><em>вчера</em></div></div>
+<div class="main">
+<div class="pane pch" id="pch"><div class="hd"><span class="bk">‹</span><div class="av">ВМ</div><div><b>Ваш магазин</b><span class="s">12 480 подписчиков</span></div><span class="ic"></span></div>
+<div class="posts"><div class="bub"><div class="img">Худи Oversize</div><p>Новая коллекция осень–зима. Худи Oversize, размеры S–XL. 4 900 ₽<span class="meta">2,4K · 12:40</span></p></div>
+<div class="ibtn" id="ibtn">Открыть магазин</div></div>
+<div class="mute">Отключить звук</div></div>
+<div class="pane pdm" id="pdm"><div class="hd"><span class="bk">‹</span><div class="av o">ВМ</div><div><b>Ваш магазин · заказы</b><span class="s">бот</span></div><span class="ic"></span></div>
+<div class="msgs"><div class="day">Сегодня</div>
+<div class="order" id="order"><div class="ob"><h5>Заказ № 1042 принят</h5>
+<div><span>Товар</span><b>Худи Oversize, M × 1</b></div>
+<div><span>Доставка</span><b>Пункт выдачи, 2–3 дня</b></div>
+<div><span>Оплата</span><b>СБП, оплачено</b></div>
+<div class="tot"><span>Итого</span><b>5 090 ₽</b></div><span class="meta">13:05</span></div>
+<div class="stat"><div class="stl"><span>Статус заказа</span><b id="stt">Принят</b></div><div class="seg"><i class="on"></i><i id="sg2"></i><i></i><i></i></div><div class="sgl"><span>Принят</span><span>Сборка</span><span>В пути</span><span>Доставлен</span></div></div></div></div>
+<div class="inp"><span class="mb">Магазин</span><span class="f">Сообщение</span></div></div>
+</div></div></div>
+<div class="dim" id="dim"></div><div class="home"></div>
+<div class="app" id="app">
+<div class="ah"><span>Ваш магазин <small>каталог</small></span><span class="cartic" id="cartic">Корзина</span></div>
+<div class="chips"><i class="on">Все</i><i>Худи</i><i>Джинсы</i><i>Куртки</i></div>
+<div class="body"><div class="cat" id="cat">
+<div class="pc"><div class="im" style="background:#d5dbe2"></div><div><b>Худи Oversize</b><span>4 900 ₽</span></div></div>
+<div class="pc"><div class="im" style="background:#5c4a3a"></div><div><b>Джинсы Straight</b><span>5 600 ₽</span></div></div>
+<div class="pc"><div class="im" style="background:#2f4a3c"></div><div><b>Куртка Bomber</b><span>8 900 ₽</span></div></div>
+<div class="pc"><div class="im" style="background:#4a3a52"></div><div><b>Футболка Basic</b><span>2 100 ₽</span></div></div>
+<div class="pc"><div class="im" style="background:#52503a"></div><div><b>Брюки Cargo</b><span>5 200 ₽</span></div></div>
+<div class="pc"><div class="im" style="background:#3a525a"></div><div><b>Свитшот Classic</b><span>4 100 ₽</span></div></div>
+<div class="pc"><div class="im" style="background:#5a3a3a"></div><div><b>Кардиган</b><span>6 300 ₽</span></div></div>
+<div class="pc"><div class="im" style="background:#444"></div><div><b>Пальто Wool</b><span>12 900 ₽</span></div></div>
+</div></div>
+<div class="ov" id="sheet"><div class="ovh"><i>‹</i>Худи Oversize</div><div class="big"></div><div class="pad"><h4>Худи Oversize</h4><div class="pr">4 900 ₽</div><div class="sz" id="sz"><i>S</i><i>M</i><i>L</i><i>XL</i></div></div><div class="btn" id="add">В корзину</div></div>
+<div class="ov" id="cart"><div class="ovh"><i>‹</i>Оформление заказа</div>
+<div class="line"><div class="im"></div><div><b>Худи Oversize</b><span>Размер M · 1 шт. · 4 900 ₽</span></div></div>
+<div class="sec">Доставка</div>
+<div id="dl"><div class="opt">Курьер<span>350 ₽</span></div><div class="opt">Пункт выдачи<span>190 ₽</span></div><div class="opt">Самовывоз<span>0 ₽</span></div></div>
+<div class="sec">Оплата</div>
+<div class="pays" id="py"><i>Картой</i><i>СБП</i><i>При получении</i></div>
+<div class="sum"><div><span>Товары</span><span>4 900 ₽</span></div><div><span>Доставка</span><span id="dv">выберите</span></div><div><span>Итого</span><span id="tt">4 900 ₽</span></div></div>
+<div class="btn" id="pay">Оформить заказ</div></div>
+<div class="ov payov" id="payov"><div class="ovh"><i>‹</i>Оплата СБП</div><div class="pw"><div class="amt">5 090 ₽</div><div class="mer">Ваш магазин · заказ № 1042</div><div class="sp"><div class="spin"></div><div class="ck"></div></div><div class="pst" id="pst">Подтверждаем платёж…</div><div class="pb"><i id="pbar"></i></div><div class="bank">Оплата через Систему быстрых платежей</div></div></div>
+</div></div></div><div class="base"></div></div></div></div>
+
+
+
+<div class="story2" id="story2"><div class="stage" id="stage2"><div class="prog" id="prog2"></div>
+<div class="ttl">Путь продавца</div>
+<div class="cap" id="cap2">
+<div class="item on"><b>01</b><h3>Админка открывается в том же Mini App</h3><p>Доступ по вашему Telegram ID. У клиентов этого раздела нет. Новый заказ появляется в списке сразу после оплаты.</p></div>
+<div class="item"><b>02</b><h3>Добавление позиций на склад</h3><p>Новый товар появляется в каталоге магазина.</p></div>
+<div class="item"><b>03</b><h3>Количество и размеры</h3><p>Остатки и доступные размеры меняются в пару нажатий.</p></div>
+<div class="item"><b>04</b><h3>Удаление позиций</h3><p>Снятый с продажи товар исчезает из каталога.</p></div>
+<div class="item"><b>05</b><h3>Выручка</h3><p>Выручка, число заказов и средний чек по дням.</p></div>
+<div class="item"><b>06</b><h3>Статистика заказов</h3><p>Заказы по статусам и самые продаваемые товары.</p></div>
+<div class="item"><b>07</b><h3>Экспорт</h3><p>Выгрузка заказов в Excel или CSV для учёта.</p></div>
+<div class="item"><b>08</b><h3>Статус заказа</h3><p>Вы меняете статус в админке одним нажатием.</p></div>
+<div class="item"><b>09</b><h3>Клиент видит новый статус</h3><p>Уведомление приходит ему в личные сообщения.</p></div>
+</div>
+<div class="dev" id="dev2"><i class="sbtn sb1"></i><i class="sbtn sb2"></i><i class="sbtn sb3"></i><i class="sbtn sb4"></i><div class="lid"><div class="island"><span class="cam"></span></div>
+<div class="screen"><div class="sb"><span>9:41</span><span>5G<i class="bat"></i></span></div>
+<div class="macwrap"><div class="menubar"><span><b id="bmb">Telegram</b></span><span>Файл</span><span>Правка</span><span>Вид</span><span>Окно</span><span>Пн 21 дек  13:20</span></div>
+<div class="view">
+
+<div class="lay tg0" id="tg0"><div class="macbar"><i></i><i></i><i></i></div>
+<div class="tgwrap"><div class="side"><div class="srch">Поиск</div>
+<div class="chat act"><div class="av o">ВМ</div><div class="t"><b>Ваш магазин · заказы</b><span>Новый заказ № 1042</span></div><em>13:05</em></div>
+<div class="chat"><div class="av">ВМ</div><div class="t"><b>Ваш магазин</b><span>Новая коллекция</span></div><em>12:40</em></div>
+<div class="chat"><div class="av g">М</div><div class="t"><b>Мария</b><span>Спасибо!</span></div><em>11:02</em></div></div>
+<div class="main"><div class="pane"><div class="hd"><span class="bk">‹</span><div class="av o">ВМ</div><div><b>Ваш магазин · заказы</b><span class="s">бот</span></div><span class="ic"></span></div>
+<div class="msgs"><div class="day">Сегодня</div>
+<div class="order on"><div class="ob"><h5>Новый заказ № 1042</h5>
+<div><span>Товар</span><b>Худи Oversize, M × 1</b></div>
+<div><span>Оплата</span><b>СБП, оплачено</b></div>
+<div class="tot"><span>Итого</span><b>5 090 ₽</b></div><span class="meta">13:05</span></div>
+<div class="ibtn" id="abtn0">Открыть админку</div></div></div>
+<div class="inp"><span class="mb">Админка</span><span class="f">Сообщение</span></div></div></div></div></div>
+<div class="lay adm" id="adm"><div class="macbar"><i></i><i></i><i></i><span class="url">Ваш магазин · Админка</span></div>
+<div class="ad"><div class="adside"><div class="logo">Ваш магазин</div>
+<div class="nv on">Заказы</div><div class="nv">Склад</div><div class="nv">Выручка</div><div class="nv">Статистика</div><div class="nv">Экспорт</div><div class="idl">Админ по Telegram ID<br>••• 4821</div></div>
+<div class="admain">
+
+<div class="pg on"><div class="pgh"><h4>Заказы</h4><span class="abtn">Сегодня</span></div>
+<div class="or gone new" id="o42"><b>№1042</b><span class="sm">Худи Oversize · 5 090 ₽</span><span class="ch s1" id="c42">Новый</span></div>
+<div class="or" id="o41"><b>№1041</b><span class="sm">Джинсы Straight · 5 790 ₽</span><span class="ch s3">Отправлен</span></div>
+<div class="or" id="o40"><b>№1040</b><span class="sm">Куртка Bomber · 9 090 ₽</span><span class="ch s4">Доставлен</span></div>
+<div class="or" id="o39"><b>№1039</b><span class="sm">Свитшот Classic · 4 100 ₽</span><span class="ch s4">Доставлен</span></div>
+<div class="oc" id="oc"><h5>Заказ № 1042</h5>
+<div class="l"><span>Товар</span><b>Худи Oversize, M × 1</b></div>
+<div class="l"><span>Доставка</span><b>Пункт выдачи</b></div>
+<div class="l"><span>Оплата</span><b>СБП, оплачено</b></div>
+<div class="stb" id="stb"><i>Новый</i><i>В сборке</i><i>Отправлен</i><i>Доставлен</i></div></div>
+</div>
+
+<div class="pg"><div class="pgh"><h4>Склад</h4><span class="abtn" id="addp">+ Добавить</span></div>
+<div class="sr gone new" id="r0"><div class="nm">Футболка Basic<em>Новая</em></div><div class="qt"><i>−</i><b>10</b><i>+</i></div><div class="szs"><i class="on">S</i><i class="on">M</i><i class="on">L</i><i>XL</i></div><i class="del">Удалить</i></div>
+<div class="sr"><div class="nm">Худи Oversize</div><div class="qt"><i>−</i><b id="q1">12</b><i id="plus">+</i></div><div class="szs" id="szs"><i class="on">S</i><i class="on">M</i><i class="on">L</i><i>XL</i></div><i class="del">Удалить</i></div>
+<div class="sr"><div class="nm">Джинсы Straight</div><div class="qt"><i>−</i><b>8</b><i>+</i></div><div class="szs"><i>S</i><i class="on">M</i><i class="on">L</i><i class="on">XL</i></div><i class="del">Удалить</i></div>
+<div class="sr"><div class="nm">Куртка Bomber</div><div class="qt"><i>−</i><b>5</b><i>+</i></div><div class="szs"><i class="on">S</i><i class="on">M</i><i>L</i><i>XL</i></div><i class="del">Удалить</i></div>
+<div class="sr" id="r4"><div class="nm">Пальто Wool</div><div class="qt"><i>−</i><b>3</b><i>+</i></div><div class="szs"><i>S</i><i class="on">M</i><i class="on">L</i><i>XL</i></div><i class="del" id="del4">Удалить</i></div>
+</div>
+
+<div class="pg"><div class="pgh"><h4>Выручка</h4><span class="abtn">Неделя</span></div>
+<div class="kp"><div class="kc"><small>Выручка сегодня</small><b id="k1">0 ₽</b></div><div class="kc"><small>Заказов</small><b id="k2">0</b></div><div class="kc"><small>Средний чек</small><b id="k3">0 ₽</b></div></div>
+<div class="chart"><div class="bars" id="bars"><div class="bar"><span>Пн</span></div><div class="bar"><span>Вт</span></div><div class="bar"><span>Ср</span></div><div class="bar"><span>Чт</span></div><div class="bar"><span>Пт</span></div><div class="bar"><span>Сб</span></div><div class="bar l"><span>Вс</span></div></div></div>
+</div>
+
+<div class="pg"><div class="pgh"><h4>Статистика заказов</h4><span class="abtn">Декабрь</span></div>
+<div id="sts"><div class="sbr"><span>Новые</span><div class="tr"><i></i></div><b>3</b></div><div class="sbr"><span>В сборке</span><div class="tr"><i></i></div><b>4</b></div><div class="sbr"><span>Отправлены</span><div class="tr"><i></i></div><b>3</b></div><div class="sbr"><span>Доставлены</span><div class="tr"><i></i></div><b>2</b></div></div>
+<div class="tp"><div><span>Худи Oversize</span><b>18 шт.</b></div><div><span>Джинсы Straight</span><b>11 шт.</b></div><div><span>Куртка Bomber</span><b>7 шт.</b></div></div>
+</div>
+
+<div class="pg"><div class="pgh"><h4>Экспорт</h4></div>
+<div class="exc"><div>Заказы за 1–21 декабря</div><div class="fm" id="fm"><i>CSV</i><i>Excel</i></div>
+<span class="abtn" id="xdl" style="display:inline-block">Скачать</span>
+<div class="pb"><i id="xb"></i></div>
+<div class="fl" id="fl"><span class="ic2"></span><div><b>orders_december.xlsx</b><small>Готово к скачиванию</small></div></div></div>
+</div>
+
+<div class="toast" id="toast0">Админ распознан по Telegram ID</div><div class="toast" id="toast">Статус изменён · клиент уведомлён</div>
+</div></div></div>
+
+<div class="lay cl" id="cl"><div class="macbar"><i></i><i></i><i></i></div>
+<div class="tgwrap"><div class="side"><div class="srch">Поиск</div>
+<div class="chat act"><div class="av o">ВМ</div><div class="t"><b>Ваш магазин · заказы</b><span>Заказ № 1042 принят</span></div><em>13:05</em></div>
+<div class="chat"><div class="av">ВМ</div><div class="t"><b>Ваш магазин</b><span>Новая коллекция</span></div><em>12:40</em></div>
+<div class="chat"><div class="av g">М</div><div class="t"><b>Мария</b><span>Спасибо!</span></div><em>11:02</em></div></div>
+<div class="main"><div class="pane"><div class="hd"><span class="bk">‹</span><div class="av o">ВМ</div><div><b>Ваш магазин · заказы</b><span class="s">бот</span></div><span class="ic"></span></div>
+<div class="msgs"><div class="cltag">Экран клиента</div>
+<div class="order on"><div class="ob"><h5>Заказ № 1042 принят</h5>
+<div><span>Товар</span><b>Худи Oversize, M × 1</b></div>
+<div><span>Доставка</span><b>Пункт выдачи, 2–3 дня</b></div>
+<div><span>Оплата</span><b>СБП, оплачено</b></div>
+<div class="tot"><span>Итого</span><b>5 090 ₽</b></div><span class="meta">13:05</span></div>
+<div class="stat"><div class="stl"><span>Статус заказа</span><b id="stt2">Сборка</b></div><div class="seg"><i class="on"></i><i class="on"></i><i id="sg3"></i><i></i></div><div class="sgl"><span>Принят</span><span>Сборка</span><span>В пути</span><span>Доставлен</span></div></div></div>
+<div class="order later" id="ord2"><div class="ob"><h5>Заказ № 1042 отправлен</h5><div><span>Пункт выдачи</span><b>2–3 дня</b></div><span class="meta">13:40</span></div></div>
+</div>
+<div class="inp"><span class="mb">Магазин</span><span class="f">Сообщение</span></div></div></div></div></div>
+
+</div></div><div class="home"></div></div></div><div class="base"></div></div></div></div>
+<div class="acc" id="acc"><div class="accs"><div class="accl" id="accl"><div class="it"><div class="hd2"><b>01</b>Проблема</div><div class="bd"><div class="bi"><div class="grid"><div class="cell"><h3>Каталог тонет в ленте</h3><p>Клиент не находит нужную вещь среди сотен постов.</p></div><div class="cell"><h3>Заказ в личке</h3><p>Вопросы про размер и оплату на каждом шаге. Часть покупателей уходит.</p></div><div class="cell"><h3>Ручная работа</h3><p>Вы отвечаете на одни и те же вопросы вместо продаж.</p></div><div class="cell"><h3>Нет базы клиентов</h3><p>После покупки не к кому вернуться с новой коллекцией.</p></div></div></div></div></div><div class="it"><div class="hd2"><b>02</b>Конверсия</div><div class="bd"><div class="bi"><div class="grid"><div class="cell"><div class="num" data-n="23" data-s="%">0</div><h3>Рост конверсии</h3><p>по сравнению с внешним сайтом.</p></div><div class="cell"><div class="num" data-n="45" data-s="%">0</div><h3>Рост заказов</h3><p>в кейсе Mini App-магазина против прежних каналов.</p></div><div class="cell"><div class="num">5–15<small>%</small></div><h3>Конверсия Mini App</h3><p>в e-commerce. У лендингов обычно 2–5%.</p></div><div class="cell"><div class="num">до 70<small>%</small></div><h3>Отсев</h3><p>теряется на требовании скачать приложение. В Mini App его нет.</p></div></div><p class="src">Данные из открытых кейсов и обзоров агентств. Результат зависит от ассортимента и трафика.</p></div></div></div><div class="it"><div class="hd2"><b>03</b>Вовлечённость</div><div class="bd"><div class="bi"><div class="grid"><div class="cell"><div class="num" data-n="40" data-s="%">0</div><h3>Больше повторных покупок</h3><p>кейс магазина одежды за 3 месяца после запуска.</p></div><div class="cell"><div class="num" data-n="25" data-s="%">0</div><h3>Пушей возвращают клиента</h3><p>каждый пятый вернувшийся совершает покупку.</p></div><div class="cell"><div class="num" data-n="30" data-s="%">0</div><h3>Дешевле возврат клиента</h3><p>персональные предложения вместо рекламы.</p></div><div class="cell"><div class="num" data-n="41" data-s=" мин">0</div><h3>В день в Telegram</h3><p>среднее время пользователя. Аудитория — более 1 млрд в месяц.</p></div></div></div></div></div><div class="it"><div class="hd2"><b>04</b>Удобство для клиента</div><div class="bd"><div class="bi"><div class="grid"><div class="cell"><h3>Один тап</h3><p>Открывается из канала, чата или кнопки меню.</p></div><div class="cell"><h3>Без регистрации</h3><p>Telegram передаёт профиль, вход мгновенный.</p></div><div class="cell"><h3>Размеры и фильтры</h3><p>Цвет, размер, цена и наличие на одном экране.</p></div><div class="cell"><h3>Оплата внутри</h3><p>Товар, корзина, оплата в три клика.</p></div></div></div></div></div><div class="it"><div class="hd2"><b>05</b>Для владельца магазина</div><div class="bd"><div class="bi"><div class="grid"><div class="cell"><h3>Своя база клиентов</h3><p>Каждый, кто открыл приложение, попадает в вашу базу.</p></div><div class="cell"><h3>Сегментные рассылки</h3><p>Напоминания о брошенной корзине и персональные предложения.</p></div><div class="cell"><h3>Лояльность</h3><p>Уровни, рефералы, промокоды.</p></div><div class="cell"><h3>Автоматизация</h3><p>Заказы приходят готовыми, без переписки.</p></div><div class="cell"><h3>Независимость</h3><p>Меньше зависимости от маркетплейсов и комиссий.</p></div><div class="cell"><h3>Аналитика</h3><p>Видно, что смотрят и где клиенты уходят.</p></div></div></div></div></div><div class="it"><div class="hd2"><b>06</b>Сравнение</div><div class="bd"><div class="bi"><table><tr><th></th><th>Канал</th><th>Бот</th><th>Mini App</th></tr><tr><td>Каталог с фильтрами</td><td class="n">нет</td><td class="n">частично</td><td class="y">да</td></tr><tr><td>Корзина и оплата</td><td class="n">нет</td><td class="n">частично</td><td class="y">да</td></tr><tr><td>Удобство на телефоне</td><td class="n">низкое</td><td class="n">среднее</td><td class="y">высокое</td></tr><tr><td>Повторные продажи</td><td class="n">вручную</td><td class="n">да</td><td class="y">да, с сегментами</td></tr></table></div></div></div><div class="it"><div class="hd2"><b>07</b>Запуск</div><div class="bd"><div class="bi"><div class="steps"><div class="step"><b>01</b>Бриф и демо на вашем ассортименте</div><div class="step"><b>02</b>Загрузка каталога и настройка оплаты</div><div class="step"><b>03</b>Дизайн под ваш бренд</div><div class="step"><b>04</b>Запуск и рассылка подписчикам канала</div><div class="step"><b>05</b>Поддержка и аналитика</div></div></div></div></div></div></div></div>
+<div id="hero"><svg id="hsv" xmlns="http://www.w3.org/2000/svg"><g id="cam"><g id="wm"><path d="M382 -556Q474 -556 531.0 -484.5Q588 -413 588 -274Q588 -135 529.0 -62.5Q470 10 378 10Q319 10 284.0 -11.5Q249 -33 227 -60H219Q227 -18 227 20V240H78V-546H199L220 -475H227Q249 -508 286.0 -532.0Q323 -556 382 -556ZM334 -437Q276 -437 252.5 -401.0Q229 -365 227 -291V-275Q227 -196 250.5 -153.5Q274 -111 336 -111Q387 -111 411.5 -153.5Q436 -196 436 -276Q436 -437 334 -437ZM1016 -556Q1027 -556 1042.0 -555.0Q1057 -554 1066 -552L1055 -412Q1048 -414 1034.5 -415.5Q1021 -417 1011 -417Q973 -417 938.0 -403.5Q903 -390 881.5 -360.0Q860 -330 860 -278V0H711V-546H824L846 -454H853Q877 -496 919.0 -526.0Q961 -556 1016 -556ZM1661 -274Q1661 -138 1589.5 -64.0Q1518 10 1395 10Q1319 10 1259.5 -23.0Q1200 -56 1166.0 -119.5Q1132 -183 1132 -274Q1132 -410 1203.0 -483.0Q1274 -556 1398 -556Q1475 -556 1534.0 -523.0Q1593 -490 1627.0 -427.5Q1661 -365 1661 -274ZM1284 -274Q1284 -193 1310.5 -151.5Q1337 -110 1397 -110Q1456 -110 1482.5 -151.5Q1509 -193 1509 -274Q1509 -355 1482.5 -395.5Q1456 -436 1396 -436Q1337 -436 1310.5 -395.5Q1284 -355 1284 -274ZM1957 10Q1866 10 1808.5 -61.5Q1751 -133 1751 -272Q1751 -412 1809.0 -484.0Q1867 -556 1961 -556Q2020 -556 2058.0 -533.0Q2096 -510 2118 -476H2123Q2120 -492 2116.0 -522.5Q2112 -553 2112 -585V-760H2261V0H2147L2118 -71H2112Q2090 -37 2053.0 -13.5Q2016 10 1957 10ZM2009 -109Q2071 -109 2096.0 -145.5Q2121 -182 2122 -255V-271Q2122 -351 2097.5 -393.0Q2073 -435 2007 -435Q1958 -435 1930.0 -392.5Q1902 -350 1902 -270Q1902 -190 1930.0 -149.5Q1958 -109 2009 -109ZM2396 -70Q2396 -116 2421.0 -134.5Q2446 -153 2482 -153Q2517 -153 2542.0 -134.5Q2567 -116 2567 -70Q2567 -26 2542.0 -6.5Q2517 13 2482 13Q2446 13 2421.0 -6.5Q2396 -26 2396 -70ZM3151 0 3099 -170H2839L2787 0H2624L2876 -717H3061L3314 0ZM3011 -463Q3006 -480 2998.0 -506.0Q2990 -532 2982.0 -559.0Q2974 -586 2969 -606Q2964 -586 2955.5 -556.5Q2947 -527 2939.5 -500.5Q2932 -474 2928 -463L2877 -297H3063ZM3614 10Q3492 10 3425.5 -57.5Q3359 -125 3359 -270Q3359 -370 3393.0 -433.0Q3427 -496 3487.5 -526.0Q3548 -556 3627 -556Q3683 -556 3724.5 -545.0Q3766 -534 3797 -519L3753 -404Q3718 -418 3687.5 -427.0Q3657 -436 3627 -436Q3511 -436 3511 -271Q3511 -189 3541.5 -150.0Q3572 -111 3627 -111Q3674 -111 3710.0 -123.5Q3746 -136 3780 -158V-31Q3746 -9 3708.5 0.5Q3671 10 3614 10ZM4136 -109Q4161 -109 4184.0 -114.0Q4207 -119 4230 -126V-15Q4206 -5 4170.5 2.5Q4135 10 4093 10Q4044 10 4005.5 -6.0Q3967 -22 3944.5 -61.5Q3922 -101 3922 -171V-434H3851V-497L3933 -547L3976 -662H4071V-546H4224V-434H4071V-171Q4071 -140 4089.0 -124.5Q4107 -109 4136 -109ZM4415 -760Q4448 -760 4472.0 -744.5Q4496 -729 4496 -687Q4496 -646 4472.0 -630.0Q4448 -614 4415 -614Q4381 -614 4357.5 -630.0Q4334 -646 4334 -687Q4334 -729 4357.5 -744.5Q4381 -760 4415 -760ZM4489 -546V0H4340V-546ZM5141 -274Q5141 -138 5069.5 -64.0Q4998 10 4875 10Q4799 10 4739.5 -23.0Q4680 -56 4646.0 -119.5Q4612 -183 4612 -274Q4612 -410 4683.0 -483.0Q4754 -556 4878 -556Q4955 -556 5014.0 -523.0Q5073 -490 5107.0 -427.5Q5141 -365 5141 -274ZM4764 -274Q4764 -193 4790.5 -151.5Q4817 -110 4877 -110Q4936 -110 4962.5 -151.5Q4989 -193 4989 -274Q4989 -355 4962.5 -395.5Q4936 -436 4876 -436Q4817 -436 4790.5 -395.5Q4764 -355 4764 -274ZM5574 -556Q5662 -556 5715.0 -508.5Q5768 -461 5768 -356V0H5619V-319Q5619 -378 5598.0 -407.5Q5577 -437 5531 -437Q5463 -437 5438.0 -390.5Q5413 -344 5413 -257V0H5264V-546H5378L5398 -476H5406Q5432 -518 5477.5 -537.0Q5523 -556 5574 -556Z" fill="#000"/></g></g></svg><h1 id="hh">Разработка Mini App для продавцов в Telegram: готовое решение под ваш бизнес.</h1></div>
+<div id="foot"><div class="brand" id="fb">prod.Action</div><a class="cta" id="fc" href="https://t.me/ВАШ_НИК" target="_blank">Написать в Telegram</a></div>
+<div id="spacer"></div>
+<script>
+window.MP=0;window.HK=[];window.sc=(a,b)=>Math.max(0,Math.min(1,(window.MP-a)/(b-a)));
+(function(){const gp=document.getElementById('gp');let T=0,last=performance.now();
+function rd(){const mx=document.documentElement.scrollHeight-innerHeight;T=mx>0?Math.max(0,Math.min(1,scrollY/mx)):0}
+function run(){gp.style.width=(MP*100)+'%';HK.forEach(f=>f())}
+addEventListener('scroll',rd,{passive:true});addEventListener('resize',()=>{rd();MP=T;run()});rd();MP=T;
+function loop(now){const dt=Math.min(64,now-last);last=now;const d=T-MP;if(Math.abs(d)>1e-5){MP+=d*(1-Math.exp(-dt/110));if(Math.abs(T-MP)<1e-5)MP=T;run()}requestAnimationFrame(loop)}
+requestAnimationFrame(loop);})();
+
+const io=new IntersectionObserver(e=>e.forEach(x=>{if(x.isIntersecting){x.target.classList.add('on');
+x.target.querySelectorAll('[data-n]').forEach(c=>{if(c.d)return;c.d=1;const n=+c.dataset.n,s=c.dataset.s||'';let i=0;const t=setInterval(()=>{i+=Math.ceil(n/40);if(i>=n){i=n;clearInterval(t)}c.innerHTML=i+'<small>'+s+'</small>'},30)})}}),{threshold:.2});
+document.querySelectorAll('.rv').forEach(s=>io.observe(s));
+
+(function(){
+const st=document.getElementById('story'),stage=document.getElementById('stage'),dev=document.getElementById('dev');
+const RA=0.09,RB=0.31,EN=null,EX=[.31,.33];let BX=0,BY=0,BS=1;function place(){const ez=v=>1-Math.pow(1-v,3);const e=EN?ez(sc(EN[0],EN[1])):1,x=sc(EX[0],EX[1]),o=e*(1-x);const H=innerHeight,off=(1-e)*H*.35-x*H*.3,sm=.88+.12*e-.06*x;dev.style.transform='translate('+BX+'px,'+(BY+off)+'px) scale('+(BS*sm)+')';stage.style.setProperty('--o',o);dev.style.opacity=o;st.style.opacity=o;st.style.visibility=o>.001?'visible':'hidden'}
+const $=id=>document.getElementById(id);
+const caps=[...document.querySelectorAll('#cap .item')];
+function mode(){const ph=matchMedia('(max-width:820px)').matches;stage.className='stage '+(ph?'phone':'mac');
+const W=innerWidth,H=innerHeight;let dw,dh,s,tx=0,ty=0;
+if(ph){dw=304;dh=640;const top=H*.11+125,aH=H-top-16;s=Math.min(1,aH/dh,W*.92/dw);ty=top+aH/2-H/2;}
+else{dw=940;dh=560;const capR=W*.07+Math.min(320,W*.26)+W*.03,aW=W-capR-W*.03,aH=H-120;s=Math.min(1,aW/dw,aH/dh);tx=capR+aW/2-W/2;ty=30;}
+BX=tx;BY=ty;BS=s;place();}
+function t(p,a,b){return Math.max(0,Math.min(1,(p-a)/(b-a)))}
+let tg=0,cur=0;
+function tgt(){tg=sc(RA,RB);place()}
+function upd(){
+const p=cur;
+$('prog').style.width=(p*100)+'%';
+const idx=p<.12?0:p<.2?1:p<.44?2:p<.6?3:p<.83?4:p<.92?5:6;
+caps.forEach((c,i)=>c.classList.toggle('on',i===idx));
+$('ibtn').classList.toggle('press',p>.13&&p<.19);
+const open=p>=.18&&p<.92;$('app').classList.toggle('open',open);$('dim').classList.toggle('on',open);
+const cat=$('cat'),body=cat.parentElement,max=Math.max(0,cat.offsetHeight-body.clientHeight);
+cat.style.transform='translateY('+(-max*t(p,.24,.42))+'px)';
+$('sheet').classList.toggle('open',p>=.44&&p<.6);
+$('sz').children[1].classList.toggle('on',p>.5);
+$('add').classList.toggle('press',p>.55&&p<.59);
+$('cartic').classList.toggle('has',p>=.57);
+$('cart').classList.toggle('open',p>=.6&&p<.92);
+const d=p>.67,y=p>.73;
+[...$('dl').children].forEach((o,i)=>o.classList.toggle('on',d&&i===1));
+[...$('py').children].forEach((o,i)=>o.classList.toggle('on',y&&i===1));
+$('dv').textContent=d?'190 ₽':'выберите';$('tt').textContent=d?'5 090 ₽':'4 900 ₽';
+$('pay').textContent=(d&&y)?'Оплатить 5 090 ₽':'Оформить заказ';
+$('pay').classList.toggle('press',p>.79&&p<.83);
+const dm=p>=.92;$('pdm').classList.toggle('show',dm);$('pch').classList.toggle('hide',dm);
+$('rCh').classList.toggle('act',!dm);$('rDm').classList.toggle('act',dm);
+$('order').classList.toggle('on',p>=.96);$('sg2').classList.toggle('on',p>=.985);$('stt').textContent=p>=.985?'Сборка':'Принят';$('bdg').classList.toggle('on',dm&&p<.96);
+$('payov').classList.toggle('open',p>=.83&&p<.92);$('payov').classList.toggle('okk',p>=.88);$('pbar').style.width=(t(p,.83,.88)*100)+'%';$('pst').textContent=p>=.88?'Оплачено':'Подтверждаем платёж…';
+}
+addEventListener('resize',()=>{mode();tgt();upd()});mode();tgt();cur=tg;upd();
+HK.push(()=>{tgt();cur=tg;upd()});
+})();
+
+(function(){
+const st=document.getElementById('story2'),stage=document.getElementById('stage2'),dev=document.getElementById('dev2');
+const RA=0.33,RB=0.6,EN=[.31,.33],EX=[.60,.62];let BX=0,BY=0,BS=1;function place(){const ez=v=>1-Math.pow(1-v,3);const e=EN?ez(sc(EN[0],EN[1])):1,x=sc(EX[0],EX[1]),o=e*(1-x);const H=innerHeight,off=(1-e)*H*.35-x*H*.3,sm=.88+.12*e-.06*x;dev.style.transform='translate('+BX+'px,'+(BY+off)+'px) scale('+(BS*sm)+')';stage.style.setProperty('--o',o);dev.style.opacity=o;st.style.opacity=o;st.style.visibility=o>.001?'visible':'hidden'}
+const $=id=>document.getElementById(id);
+const caps=[...document.querySelectorAll('#cap2 .item')];
+const pages=[...document.querySelectorAll('#adm .admain .pg')],navs=[...document.querySelectorAll('#adm .nv')];
+const bars=[...document.querySelectorAll('#bars .bar')],trs=[...document.querySelectorAll('#sts .tr i')];
+const H=[40,55,35,70,60,85,100],SV=[3,4,3,2];
+function mode(){const ph=matchMedia('(max-width:820px)').matches;stage.className='stage '+(ph?'phone':'mac');
+const W=innerWidth,Hh=innerHeight;let dw,dh,s,tx=0,ty=0;
+if(ph){dw=304;dh=640;const top=Hh*.11+125,aH=Hh-top-16;s=Math.min(1,aH/dh,W*.92/dw);ty=top+aH/2-Hh/2;}
+else{dw=940;dh=560;const capR=W*.07+Math.min(320,W*.26)+W*.03,aW=W-capR-W*.03,aH=Hh-120;s=Math.min(1,aW/dw,aH/dh);tx=-(capR+aW/2-W/2);ty=30;}
+BX=tx;BY=ty;BS=s;place();}
+function t(p,a,b){return Math.max(0,Math.min(1,(p-a)/(b-a)))}
+const fmt=n=>Math.round(n).toLocaleString('ru-RU');
+let tg=0,cur=0;
+function tgt(){tg=sc(RA,RB);place()}
+function upd(){const p=cur;
+$('prog2').style.width=(p*100)+'%';
+const idx=p<.10?0:p<.20?1:p<.30?2:p<.34?3:p<.46?4:p<.56?5:p<.66?6:p<.82?7:8;
+caps.forEach((c,i)=>c.classList.toggle('on',i===idx));
+const tab=p<.10?0:p<.34?1:p<.46?2:p<.56?3:p<.66?4:0;
+pages.forEach((g,i)=>g.classList.toggle('on',i===tab));navs.forEach((n,i)=>n.classList.toggle('on',i===tab));
+const foc=p>=.66;
+$('o42').classList.toggle('gone',p<.07);$('adm').classList.toggle('open',p>=.04);$('abtn0').classList.toggle('press',p>.02&&p<.04);$('toast0').classList.toggle('on',p>=.05&&p<.10);
+['o41','o40','o39'].forEach(i=>$(i).classList.toggle('gone',foc));
+$('oc').classList.toggle('on',foc);
+const sv=p>=.74?2:p>=.69?1:0;
+const names=['Новый','В сборке','Отправлен'],cls=['s1','s2','s3'];
+$('c42').textContent=names[sv];$('c42').className='ch '+cls[sv];
+[...$('stb').children].forEach((b,i)=>b.classList.toggle('on',i===sv));
+$('addp').classList.toggle('press',p>.12&&p<.15);
+$('r0').classList.toggle('gone',p<.155);
+$('plus').classList.toggle('press',p>.21&&p<.27);
+$('q1').textContent=12+Math.round(6*t(p,.21,.27));
+$('szs').children[3].classList.toggle('on',p>.285);
+$('del4').classList.toggle('press',p>.305&&p<.325);
+$('r4').classList.toggle('gone',p>=.325);
+const k=t(p,.35,.42);
+$('k1').textContent=fmt(48600*k)+' ₽';$('k2').textContent=Math.round(12*k);$('k3').textContent=fmt(4050*k)+' ₽';
+const bt=t(p,.36,.44);bars.forEach((b,i)=>b.style.height=(H[i]*bt)+'%');
+const stt=t(p,.47,.54);trs.forEach((e,i)=>e.style.width=(SV[i]/4*100*stt)+'%');
+[...$('fm').children].forEach((e,i)=>e.classList.toggle('on',i===1&&p>.575));
+$('xdl').classList.toggle('press',p>.6&&p<.62);
+$('xb').style.width=(t(p,.61,.645)*100)+'%';
+$('fl').classList.toggle('on',p>=.65);
+$('toast').classList.toggle('on',p>=.75&&p<.81);
+const cl=p>=.82;$('cl').classList.toggle('on',cl);
+
+$('ord2').classList.toggle('on',p>=.85);
+$('sg3').classList.toggle('on',p>=.86);
+$('stt2').textContent=p>=.86?'В пути':'Сборка';
+}
+addEventListener('resize',()=>{mode();tgt();upd()});mode();tgt();cur=tg;upd();
+HK.push(()=>{tgt();cur=tg;upd()});
+})();
+
+(function(){
+const acc=document.getElementById('acc'),list=document.getElementById('accl'),its=[...document.querySelectorAll('#accl .it')];
+const timers=new WeakMap();
+function count(it){it.querySelectorAll('[data-n]').forEach(c=>{clearInterval(timers.get(c));const n=+c.dataset.n,sf=c.dataset.s||'';let i=0;c.innerHTML='0<small>'+sf+'</small>';
+const t=setInterval(()=>{i+=Math.ceil(n/40);if(i>=n){i=n;clearInterval(t)}c.innerHTML=i+'<small>'+sf+'</small>'},30);timers.set(c,t)})}
+let last=-2;
+function fit(o){const base=its.reduce((a,it)=>a+it.querySelector('.hd2').offsetHeight+10,0);
+const ex=o>=0?its[o].querySelector('.bi').offsetHeight:0;
+const sc=Math.min(1,innerHeight*.92/(base+ex));list.style.transform='scale('+sc+')'}
+function upd(){const H0=innerHeight,e0=1-Math.pow(1-sc(.60,.62),3),x0=sc(.89,.91),sb=document.querySelector('.accs'),oo=e0*(1-x0);acc.style.opacity=oo;acc.style.visibility=oo>.001?'visible':'hidden';sb.style.transform='translateY('+((1-e0)*H0*.25-x0*H0*.2)+'px)';const p=sc(.62,.89);
+const o=p<.05?-1:Math.min(6,Math.floor((p-.05)/.95*7));
+if(o!==last){last=o;its.forEach((it,i)=>{const on=i===o,bd=it.querySelector('.bd');it.classList.toggle('open',on);bd.style.maxHeight=on?bd.scrollHeight+'px':'0px';if(on)count(it)});fit(o)}}
+HK.push(upd);addEventListener('resize',()=>{last=-2;upd()});upd();
+})();
+
+
+(function(){
+const DX=78,DY=-760,EXX=5768,EXY=240,CX=2969.0,CY=-366.0,CR=68.41052550594829;
+const wm=document.getElementById('wm'),cam=document.getElementById('cam'),hh=document.getElementById('hh'),hero=document.getElementById('hero'),sc1=document.getElementById('story');
+const foot=document.getElementById('foot'),fb=document.getElementById('fb'),fc=document.getElementById('fc');
+let G={};
+function layout(){const W=innerWidth,H=innerHeight,wmw=EXX-DX,k=Math.min(W*.9,1500)/wmw;
+const tx=W/2-k*(DX+EXX)/2,ty=H*.42-k*(DY+EXY)/2;wm.setAttribute('transform','translate('+tx+','+ty+') scale('+k+')');
+const Fx=tx+k*CX,Fy=ty+k*CY,rc=k*CR,Rv=Math.hypot(W,H)/2,Ze=1.1*Rv/rc;
+hh.style.top=(ty+k*EXY+40)+'px';G={W,H,Fx,Fy,Ze};f()}
+function f(){if(!G.W)return;const {W,H,Fx,Fy,Ze}=G,t=sc(.02,.09),ez=t*t*(3-2*t),Z=Math.exp(Math.log(Ze)*ez);
+const Cx=W/2,Cy=H/2,dx=(Cx-Fx)*ez,dy=(Cy-Fy)*ez;
+cam.setAttribute('transform','translate('+dx+','+dy+') translate('+Fx+','+Fy+') scale('+Z+') translate('+(-Fx)+','+(-Fy)+')');
+hero.style.visibility=ez>=1?'hidden':'visible';
+hh.style.opacity=1-sc(.012,.045);sc1.style.setProperty('--z',sc(.03,.065));
+sc1.style.transform=ez>=1?'none':'translate('+((Fx-Cx)*(1-ez))+'px,'+((Fy-Cy)*(1-ez))+'px) scale('+(Z/Ze)+')';
+const fo=sc(.89,.91);foot.style.opacity=fo;foot.style.visibility=fo>.001?'visible':'hidden';foot.style.pointerEvents=fo>.9?'auto':'none';
+fb.style.transform='scale('+(.8+.2*sc(.91,.96))+')';fc.style.opacity=sc(.94,.99);}
+HK.push(f);addEventListener('resize',layout);layout();
+})();
+</script></body></html>
